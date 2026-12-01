@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Types;
+namespace Sloyka\Types\Generation;
+
+use Sloyka\Types\ContractGenerator;
 
 /*
  * Только три owned TS-файла, validate before write, per-file atomic replacement.
@@ -77,7 +79,11 @@ final class GeneratedFiles
                 $current[$entry] = $bytes;
             }
         }
-        $changed = array_filter($expected, static fn(string $content, string $name): bool => ($current[$name] ?? null) !== $content, ARRAY_FILTER_USE_BOTH);
+        $changed = array_filter(
+            $expected,
+            static fn(string $content, string $name): bool => ($current[$name] ?? null) !== $content,
+            ARRAY_FILTER_USE_BOTH
+        );
         if ($changed === []) {
             return;
         }

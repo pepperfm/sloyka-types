@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Types;
+namespace Sloyka\Types\Transformers;
 
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Types;
+namespace Sloyka\Types\Exports;
 
-use Sloyka\Core\Declarations;
-use Sloyka\Frontend\PagePropsContract;
+use Sloyka\Core\Composition\Declarations;
+use Sloyka\Core\Arrayable;
 
 /*
  * Выбор из замороженной metadata, без создания runtime container.
@@ -39,11 +39,17 @@ final readonly class DeclarationExports
         }
         $pages = [];
         $declaredPages = self::index($snapshot->metadataFor('frontend', 'pages'), 'component');
+        foreach ($declaredPages as $metadata) {
+            $class = $metadata['propsClass'] ?? null;
+            if (is_string($class) && is_subclass_of($class, Arrayable::class) && isset($types[$class])) {
+                self::assertPageProperties($class);
+            }
+        }
         foreach ($selection->pages as $page) {
             $component = $page['component'];
             $metadata = $declaredPages[$component] ?? throw new \InvalidArgumentException("Unknown page: $component");
             $class = $metadata['propsClass'] ?? null;
-            if (!is_string($class) || !is_subclass_of($class, PagePropsContract::class)) {
+            if (!is_string($class) || !is_subclass_of($class, Arrayable::class)) {
                 throw new \InvalidArgumentException("Literal page cannot be typed: $component");
             }
             $class = new \ReflectionClass($class)->getName();
@@ -62,6 +68,18 @@ final readonly class DeclarationExports
         ksort($routes, SORT_STRING);
 
         return new self($types, $pages, $routes);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private static function assertPageProperties(string $class): void
+    {
+        foreach (new \ReflectionClass($class)->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
+            if (!$property->isStatic() && in_array($property->getName(), ['errors', 'csrf'], true)) {
+                throw new \LogicException("Reserved page property: $class::$" . $property->getName());
+            }
+        }
     }
 
     /**

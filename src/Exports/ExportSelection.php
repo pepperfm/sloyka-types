@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Types;
+namespace Sloyka\Types\Exports;
 
 /*
  * Явный opt-in: экспорт DTO, named routes и typed pages.
